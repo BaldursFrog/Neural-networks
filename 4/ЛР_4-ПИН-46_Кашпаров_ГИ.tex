@@ -1,0 +1,171 @@
+\documentclass[14pt,a4paper]{extarticle}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{indentfirst}
+
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Nimbus Roman}}
+
+\geometry{left=30mm,right=15mm,top=20mm,bottom=20mm}
+\setlength{\parindent}{1.25cm}
+\linespread{1.0}
+\emergencystretch=2em
+\pagestyle{plain}
+
+\captionsetup{font=normalfont,labelfont=normalfont,labelsep=period}
+\renewcommand{\figurename}{Рисунок}
+
+\lstset{
+    basicstyle=\normalfont\fontsize{14}{17}\selectfont,
+    columns=fullflexible,
+    keepspaces=true,
+    breaklines=true,
+    showstringspaces=false,
+    frame=none,
+    language=Python,
+    keywordstyle=\normalfont,
+    commentstyle=\normalfont,
+    stringstyle=\normalfont,
+    identifierstyle=\normalfont
+}
+
+\newcommand{\titleline}[1]{\begin{center}#1\end{center}}
+\newcommand{\parttitle}[1]{\par\bigskip\begin{center}#1\end{center}\medskip}
+
+\begin{document}
+
+\begin{titlepage}
+\normalfont
+\titleline{МОСКОВСКИЙ ИНСТИТУТ ЭЛЕКТРОННОЙ ТЕХНИКИ}
+\titleline{Институт системной и программной инженерии\\и информационных технологий (Институт СПИНТех)}
+
+\vspace{4.5cm}
+
+\titleline{Лабораторная работа № 4}
+\titleline{Распознавание цифр с использованием набора данных MNIST}
+
+\vspace{3.2cm}
+
+\begin{flushright}
+Выполнил:\\
+Кашпаров Г.И. гр. ПИН-46
+
+\vspace{1.0cm}
+
+Проверил преподаватель:\\
+проф., д.ф.-м. н. Рычагов М.Н.
+\end{flushright}
+
+\vfill
+\titleline{Москва, 2026}
+\end{titlepage}
+
+\parttitle{3.1. Обработка фотографии рукописного символа}
+
+\noindent 3.1.1. Изобразите произвольный рукописный цифровой символ и сделайте фото
+
+Изобразим на бумаге рукописные цифры от 0 до 9 и сфотографируем их для последующей передачи в классификатор. Полученное изображение приведено на рисунке 1.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{photo.jpg}
+\caption{Рукописные цифры для распознавания}
+\end{figure}
+
+\noindent 3.1.2. Примените обученную модель к цифровой версии полученного фото
+
+Для обучения классификатора использовался набор данных MNIST. Модель представляет собой многослойный перцептрон с входом \(28 \times 28\), скрытым слоем из 128 нейронов и выходным слоем на 10 классов. Метод распространения был задан следующим образом:
+
+\begin{lstlisting}
+def forward(self, x):
+    x = x.view(-1, 28 * 28)
+    x = F.relu(self.fc1(x))
+    x = self.fc2(x)
+    return x
+\end{lstlisting}
+
+\begin{center}
+Листинг 1. Метод распространения модели
+\end{center}
+
+Для применения модели к фотографии изображение было переведено в градации серого, бинаризовано, разделено на отдельные фрагменты с цифрами и приведено к размеру 28 на 28 пикселей.
+
+\begin{lstlisting}
+image = cv2.imread("photo.jpg")
+gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+threshold, binary = cv2.threshold(gray, 140, 255, cv2.THRESH_BINARY)
+binary = 255 - binary
+fragment = cv2.resize(fragment, (28, 28))
+preds = model(fragment).detach().numpy()
+\end{lstlisting}
+
+\begin{center}
+Листинг 2. Предобработка и распознавание изображения
+\end{center}
+
+Результат предварительной обработки показан на рисунке 2.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{artifacts/photo_preprocessed.png}
+\caption{Фрагменты после предварительной обработки}
+\end{figure}
+
+\noindent 3.1.3. Продемонстрируйте распознавание символа обученной нейронной сетью
+
+Распознавание цифр на исходной фотографии показано на рисунке 3. Над каждым фрагментом указан класс, которому модель присвоила наибольшую вероятность.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{artifacts/photo_annotated.png}
+\caption{Результат распознавания рукописных цифр}
+\end{figure}
+
+\noindent 3.1.4. Оцените вероятности принадлежности фрагмента к тому или иному классу
+
+\begin{center}
+Таблица 1. Результаты распознавания
+\end{center}
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+Фрагмент & Реальная цифра & Ответ модели & Вероятность \\
+\hline
+1 & 0 & 0 & 0.2650 \\
+\hline
+2 & 1 & 3 & 0.1847 \\
+\hline
+3 & 2 & 1 & 0.2842 \\
+\hline
+4 & 3 & 3 & 0.4352 \\
+\hline
+5 & 4 & 5 & 0.1674 \\
+\hline
+6 & 5 & 5 & 0.3536 \\
+\hline
+7 & 6 & 5 & 0.3324 \\
+\hline
+8 & 7 & 1 & 0.4253 \\
+\hline
+9 & 8 & 5 & 0.3243 \\
+\hline
+10 & 9 & 3 & 0.2896 \\
+\hline
+\end{tabular}
+\end{center}
+
+Из таблицы видно, что часть символов была распознана верно, однако для некоторых цифр модель дала ошибочный ответ. Это связано с отличием фотографии от изображений MNIST: на фото присутствуют наклон, неравномерное освещение, тонкие линии и иной масштаб символов.
+
+\parttitle{Выводы}
+
+В ходе лабораторной работы был обучен и применён распознаватель рукописных цифр на базе набора MNIST. Была выполнена предварительная обработка фотографии: перевод в полутоновое изображение, бинаризация, выделение отдельных символов и масштабирование до 28 на 28 пикселей. Эксперимент показал, что качество распознавания зависит от предобработки и от сходства входной фотографии с обучающими изображениями MNIST.
+
+\end{document}

@@ -1,0 +1,228 @@
+\documentclass[14pt,a4paper]{extarticle}
+
+\usepackage{fontspec}
+\setmainfont{Nimbus Roman}
+\setsansfont{Nimbus Roman}
+\setmonofont{DejaVu Sans Mono}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\usepackage{geometry}
+\geometry{left=30mm,right=15mm,top=20mm,bottom=20mm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{caption}
+\captionsetup{font=normalsize,labelfont=normalfont,textfont=normalfont}
+\sloppy
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\fontsize{14}{16}\selectfont}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\fontsize{14}{16}\selectfont}{\thesubsection.}{0.5em}{}
+\usepackage{listings}
+\lstset{
+    basicstyle=\fontsize{14}{16}\selectfont\ttfamily,
+    breaklines=true,
+    columns=fullflexible,
+    keepspaces=true,
+    frame=single,
+    showstringspaces=false
+}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+МОСКОВСКИЙ ИНСТИТУТ ЭЛЕКТРОННОЙ ТЕХНИКИ
+
+Институт системной и программной инженерии\\
+и информационных технологий (Институт СПИНТех)
+
+\vspace{5cm}
+
+Лабораторная работа № 1
+
+Трудоёмкость алгоритма обработки данных.
+
+Моделирование функций активации нейрона
+\end{center}
+
+\vspace{3cm}
+
+\begin{flushright}
+Выполнил:
+
+Кашпаров Г.И. гр. ПИН-46
+
+\vspace{1cm}
+
+Проверил преподаватель:
+
+проф., д.ф.-м. н. Рычагов М.Н.
+\end{flushright}
+
+\vfill
+
+\begin{center}
+Москва, 2026
+\end{center}
+\end{titlepage}
+
+\section{Задание 3.1. Реализация ДПФ в языке Python}
+
+В программе \texttt{Lab\_1\_1.ipynb} задается гармонический сигнал
+\[
+y(t)=A\cos(2\pi f_0t+\varphi).
+\]
+Пользователь вводит амплитуду \(A\), частоту \(f_0\), фазу \(\varphi\), количество периодов наблюдения \(N_T\) и коэффициент увеличения дискретизации \(m_{vis}\). Период сигнала равен \(T=1/f_0\), частота Найквиста-Котельникова равна \(f_{dn}=2f_0\), а используемая частота дискретизации выбирается как
+\[
+f_{dv}=m_{vis}f_{dn}.
+\]
+Такой выбор обеспечивает выполнение критерия Найквиста и дает запас отсчетов для наглядного отображения сигнала.
+
+Прямое ДПФ в программе соответствует формуле
+\[
+Y_k=\sum_{n=0}^{N-1}y_n e^{-j2\pi nk/N}.
+\]
+Обратное ДПФ соответствует формуле
+\[
+y_n=\frac{1}{N}\sum_{k=0}^{N-1}Y_k e^{j2\pi nk/N}.
+\]
+В программной реализации знак суммы исчезает, потому что все множители \(e^{-j2\pi nk/N}\) заранее записываются в матрицу экспонент. Умножение вектора отсчетов на эту матрицу выполняет все суммирования сразу средствами векторных операций NumPy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/lab_1_1_signal.png}
+\caption{Исходный и восстановленный гармонический сигнал}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/lab_1_1_spectrum.png}
+\caption{Квадрат модуля спектра гармонического сигнала}
+\end{figure}
+
+\section{Задание 3.2. Оценка трудоемкости обработки данных с помощью ДПФ и БПФ}
+
+На основе исходной программы написана программа \texttt{lab\_1.py}. В ней выполняется дискретизация функций синуса и косинуса с частотой 2 кГц двумя способами: для заданного интервала наблюдения и для заданного количества точек. Далее для этих сигналов вычисляются фурье-образы прямым расчетом ДПФ и встроенной функцией \texttt{np.fft.fft()}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/discretization.png}
+\caption{Дискретизация синуса и косинуса частотой 2 кГц}
+\end{figure}
+
+Визуальное сравнение показывает совпадение результатов прямого ДПФ и БПФ. Небольшие численные отличия связаны только с машинной точностью вычислений.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fft_comparison_sin.png}
+\caption{Сравнение фурье-образов для синуса}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/fft_comparison_cos.png}
+\caption{Сравнение фурье-образов для косинуса}
+\end{figure}
+
+Для оценки трудоемкости размерность массива изменялась от \(2^7=128\) до \(2^{12}=4096\). Время измерялось функцией \texttt{time.process\_time()}.
+
+\begin{table}[H]
+\centering
+\caption{Время обработки данных прямым ДПФ и БПФ}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+\(s\) & \(N=2^s\) & ДПФ, с & БПФ, с & ДПФ/БПФ \\
+\hline
+\input{timing_table.tex}
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/processing_time.png}
+\caption{Зависимость времени обработки от размерности массива}
+\end{figure}
+
+Из графика видно, что прямой расчет ДПФ имеет существенно большую трудоемкость. Это соответствует теоретическим оценкам \(Q_{DFT}\sim N^2\) и \(Q_{FFT}\sim N\log_2 N\).
+
+\section{Задание 3.3. Архитектура нейронной сети}
+
+Если примитивы заданы как \(\sin(x)\), а фазовые сдвиги включают значение \(d_0=\pi/2\), то архитектура реализует разложение функции через синусоидальные и косинусоидальные компоненты. Косинус получается из синуса с фазовым сдвигом:
+\[
+\cos(x)=\sin\left(x+\frac{\pi}{2}\right).
+\]
+Следовательно, сеть реализует ряд Фурье. Правильный ответ: b) Ряд Фурье.
+
+\section{Задание 3.4. Программирование функций активации нейрона}
+
+В программе реализованы четыре функции активации: единичный скачок, линейный порог, логистическая сигмоида и гиперболический тангенс.
+
+\[
+y(v)=
+\begin{cases}
+0, & v \leq 0,\\
+1, & v > 0,
+\end{cases}
+\]
+\[
+y(v)=\min\left(1,\max\left(0,\frac{v+1}{2}\right)\right),
+\]
+\[
+y(v)=\frac{1}{1+\exp(-\alpha v)},
+\]
+\[
+y(v)=\tanh(\alpha v).
+\]
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figures/activation_functions.png}
+\caption{Функции активации нейрона}
+\end{figure}
+
+\section{Задание 3.5. Производная сигмоидной функции}
+
+Для логистической сигмоидной функции
+\[
+y(v)=\frac{1}{1+\exp(-\alpha v)}
+\]
+производная вычисляется следующим образом:
+\[
+\frac{dy}{dv}=\frac{\alpha\exp(-\alpha v)}{(1+\exp(-\alpha v))^2}.
+\]
+Так как \(y(v)=1/(1+\exp(-\alpha v))\), эту же производную можно записать в более удобной форме:
+\[
+\frac{dy}{dv}=\alpha y(v)(1-y(v)).
+\]
+Численная производная рассчитана по массиву значений сигмоиды с использованием конечных разностей.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/sigmoid_derivative.png}
+\caption{Теоретическая и численная производные сигмоидной функции}
+\end{figure}
+
+\section{Листинг программы}
+
+\lstinputlisting{lab_1.py}
+
+\section{Вывод}
+
+В ходе лабораторной работы была изучена прямая реализация дискретного преобразования Фурье и обратного преобразования. Были построены гармонические сигналы, их спектры и восстановленные сигналы. Сравнение прямого ДПФ с \texttt{np.fft.fft()} показало совпадение результатов при значительном преимуществе БПФ по времени выполнения. Также были реализованы основные функции активации нейрона и построена теоретическая и численная производные сигмоидной функции.
+
+\section{Литература}
+
+1. Рабинер Л. Гоулд Б. Теория и применение цифровой обработки сигналов. М.: Мир, 1978. 835 с.
+
+2. Рычагов М.Н. Лекции по предмету «Нейронные сети для инженеров». МИЭТ, 2025. Лекция 2.
+
+3. Хайкин С. Нейронные сети. Полный курс. М.: Вильямс, 2006. 1104 с.
+
+\end{document}
